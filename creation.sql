@@ -33,10 +33,7 @@ CREATE TABLE situation (
     diplome_prepare VARCHAR(100),
     date_mise_a_jour DATE DEFAULT CURRENT_DATE,
     
-    CONSTRAINT fk_etudiant
-        FOREIGN KEY (id_etudiant)
-        REFERENCES etudiant(id_etudiant)
-        ON DELETE CASCADE
+    FOREIGN KEY (id_etudiant) REFERENCES etudiant(id_etudiant) ON DELETE CASCADE
 );
 
 CREATE TABLE accord (
@@ -47,10 +44,7 @@ CREATE TABLE accord (
     invitation_evenement BOOLEAN DEFAULT FALSE,
     date_accord DATE DEFAULT CURRENT_DATE,
     
-    CONSTRAINT fk_etudiant_accord
-        FOREIGN KEY (id_etudiant)
-        REFERENCES etudiant(id_etudiant)
-        ON DELETE CASCADE
+    FOREIGN KEY (id_etudiant) REFERENCES etudiant(id_etudiant) ON DELETE CASCADE
 );
 
 
