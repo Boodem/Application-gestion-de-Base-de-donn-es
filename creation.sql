@@ -55,7 +55,12 @@ VALUES
 ('20204567', 'INE234567', 'Emilie', 'DUPONT', 'Mme', '2005-07-10', 'Nord', 'BUT Informatique', 2024, '0611223344', 'emilie.dupont@mail.com', 'Arras'),
 ('20207890', 'INE345678', 'Lucas', 'MARTIN', 'M.', '2004-11-22', 'Somme', 'BUT Informatique', 2023, '0622334455', 'lucas.martin@mail.com', 'Amiens'),
 ('20209999', 'INE456789', 'Sarah', 'BERNARD', 'Mme', '2003-05-30', 'Aisne', 'BUT Informatique', 2022, '0633445566', 'sarah.bernard@mail.com', 'Saint-Quentin'),
-('20201111', 'INE567890', 'Thomas', 'PETIT', 'M.', '2002-09-18', 'Nord', 'BUT Informatique', 2021, '0644556677', 'thomas.petit@mail.com', 'Lille');
+('20201111', 'INE567890', 'Thomas', 'PETIT', 'M.', '2002-09-18', 'Nord', 'BUT Informatique', 2021, '0644556677', 'thomas.petit@mail.com', 'Lille'),
+('20206666', 'INE678901', 'Alice', 'MOREAU', 'Mme', '2005-02-20', 'Nord', 'BUT MMI', 2025, '0655667788', 'alice.moreau@mail.com', 'Lille'),
+('20207777', 'INE789012', 'Bob', 'DUPUIS', 'M.', '2004-08-15', 'Pas-de-Calais', 'BUT MMI', 2024, '0666778899', 'bob.dupuis@mail.com', 'Arras'),
+('20208888', 'INE890123', 'Clara', 'LECLERC', 'Mme', '2005-12-05', 'Somme', 'BUT MMI', 2025, '0677889900', 'clara.leclerc@mail.com', 'Amiens'),
+('20209900', 'INE901234', 'David', 'ROUSSEAU', 'M.', '2003-04-10', 'Aisne', 'BUT MMI', 2023, '0688990011', 'david.rousseau@mail.com', 'Saint-Quentin'),
+('20201010', 'INE012345', 'Eva', 'LAMBERT', 'Mme', '2004-11-25', 'Nord', 'BUT MMI', 2024, '0699001122', 'eva.lambert@mail.com', 'Lille');
 
 
 INSERT INTO situation 
@@ -65,7 +70,12 @@ VALUES
 (2, 'Etudes', NULL, NULL, 'Master Informatique'),
 (3, 'Sans activité', NULL, NULL, NULL),
 (4, 'Emploi', 'Administratrice systèmes', 'OVHcloud', NULL),
-(5, 'Etudes', NULL, NULL, 'Licence professionnelle Dev Web');
+(5, 'Etudes', NULL, NULL, 'Licence professionnelle Dev Web'),
+(6, 'Etudes', NULL, NULL, 'Licence MMI'),
+(7, 'Emploi', 'Designer Web', 'Agence Pixel', NULL),
+(8, 'Sans activité', NULL, NULL, NULL),
+(9, 'Emploi', 'Développeur Multimedia', 'Studio Graphique', NULL),
+(10, 'Etudes', NULL, NULL, 'Master MMI');
 
 
 INSERT INTO accord
@@ -75,7 +85,12 @@ VALUES
 (2, FALSE, TRUE, TRUE),
 (3, FALSE, FALSE, FALSE),
 (4, TRUE, FALSE, TRUE),
-(5, FALSE, TRUE, FALSE);
+(5, FALSE, TRUE, FALSE),
+(6, FALSE, TRUE, TRUE),
+(7, TRUE, FALSE, TRUE),
+(8, FALSE, FALSE, FALSE),
+(9, TRUE, TRUE, TRUE),
+(10, FALSE, TRUE, FALSE);
 
 
 SELECT * FROM etudiant;

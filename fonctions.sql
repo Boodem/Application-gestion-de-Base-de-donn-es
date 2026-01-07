@@ -13,6 +13,10 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- Test calculer_age_etudiant
+\echo '===== TEST : calculer_age_etudiant ====='
+SELECT id_etudiant, calculer_age_etudiant(id_etudiant) AS age FROM etudiant;
+
 
 -----------------------------------------------------------------------------------------------
 
@@ -30,6 +34,11 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- Test nb_etudiants_par_diplome
+\echo '===== TEST : nb_etudiants_par_diplome ====='
+SELECT 'BUT Informatique' AS diplome, nb_etudiants_par_diplome('BUT Informatique') AS total;
+
+
 -----------------------------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION situation_actuelle(id_etud INT)
 RETURNS VARCHAR AS $$
@@ -46,6 +55,11 @@ BEGIN
     RETURN sit;
 END;
 $$ LANGUAGE plpgsql;
+
+-- Test situation_actuelle
+\echo '===== TEST : situation_actuelle ====='
+SELECT id_etudiant, situation_actuelle(id_etudiant) AS situation_actuelle FROM etudiant;
+
 -----------------------------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION nb_etudiants_en_emploi()
 RETURNS INT AS $$
@@ -60,6 +74,11 @@ BEGIN
     RETURN total;
 END;
 $$ LANGUAGE plpgsql;
+
+
+-- Test nb_etudiants_en_emploi
+\echo '===== TEST : nb_etudiants_en_emploi ====='
+SELECT nb_etudiants_en_emploi() AS total_en_emploi;
 -----------------------------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION est_contactable(id_etud INT)
 RETURNS BOOLEAN AS $$
@@ -74,6 +93,11 @@ BEGIN
     RETURN ok;
 END;
 $$ LANGUAGE plpgsql;
+
+-- Test est_contactable
+\echo '===== TEST : est_contactable ====='
+SELECT id_etudiant, est_contactable(id_etudiant) AS contactable FROM etudiant ;
+
 
 -----------------------------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION anciennete_diplome(id_etud INT)
@@ -90,6 +114,10 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- Test anciennete_diplome
+\echo '===== TEST : anciennete_diplome ====='
+SELECT id_etudiant, anciennete_diplome(id_etudiant) AS anciennete FROM etudiant;
+
 -----------------------------------------------------------------------------------------------
 --Triggers
 CREATE OR REPLACE FUNCTION trg_date_situation()
@@ -100,11 +128,16 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS maj_date_situation ON situation;
 CREATE TRIGGER maj_date_situation
 BEFORE INSERT OR UPDATE ON situation
 FOR EACH ROW
 EXECUTE FUNCTION trg_date_situation();
 
+-- Test trigger date_situation
+\echo '===== TEST TRIGGER : trg_date_situation ====='
+INSERT INTO situation(id_etudiant, type_situation, poste) VALUES (1,'Emploi','Dev Java');
+SELECT id_situation, id_etudiant, type_situation, poste, date_mise_a_jour FROM situation WHERE id_etudiant=1;
 
 
 -----------------------------------------------------------------------------------------------
@@ -117,10 +150,18 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS nom_format ON etudiant;
 CREATE TRIGGER nom_format
 BEFORE INSERT OR UPDATE ON etudiant
 FOR EACH ROW
 EXECUTE FUNCTION trigger_nom_majuscule();
+
+
+-- Test trigger nom majuscule
+\echo '===== TEST TRIGGER : trigger_nom_majuscule ====='
+INSERT INTO etudiant (num_etudiant, ine, prenom, nom, diplome, annee_obtention)
+VALUES ('20299999','INE888888','jean','pascal','BUT Informatique',2025);
+SELECT id_etudiant, prenom, nom FROM etudiant WHERE num_etudiant='20299999';
 
 -----------------------------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION trg_situation_poste_defaut()
@@ -133,10 +174,17 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS maj_poste_defaut ON situation;
 CREATE TRIGGER maj_poste_defaut
 BEFORE INSERT OR UPDATE ON situation
 FOR EACH ROW
 EXECUTE FUNCTION trg_situation_poste_defaut();
+
+-- Test trigger poste défaut
+\echo '===== TEST TRIGGER : trg_situation_poste_defaut ====='
+INSERT INTO situation(id_etudiant, type_situation) VALUES (2,'Emploi');
+SELECT id_situation, id_etudiant, type_situation, poste FROM situation WHERE id_etudiant=2;
+
 -----------------------------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION trg_verifier_email()
 RETURNS TRIGGER AS $$
@@ -150,7 +198,31 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS verifier_email ON etudiant;
 CREATE TRIGGER verifier_email
 BEFORE INSERT OR UPDATE ON etudiant
 FOR EACH ROW
 EXECUTE FUNCTION trg_verifier_email();
+
+
+
+-- Test trigger email correct
+\echo '===== TEST TRIGGER : trg_verifier_email (email correct) ====='
+INSERT INTO etudiant (num_etudiant, ine, prenom, nom, email, diplome, annee_obtention)
+VALUES ('20207777','INE777777','alice','martin','alice.martin@mail.com','BUT Informatique',2024);
+SELECT id_etudiant, prenom, nom, email FROM etudiant WHERE num_etudiant='20207777';
+
+-- Test trigger email incorrect (décommenter pour tester l'erreur)
+\echo '===== TEST TRIGGER : trg_verifier_email (email incorrect) ====='
+INSERT INTO etudiant (num_etudiant, ine, prenom, nom, email, diplome, annee_obtention)
+VALUES ('20206666','INE666666','bob','dupont','bobdupontmail.com','BUT Informatique',2024);
+
+
+\echo 'contenu de la table etudiant'
+SELECT * FROM etudiant;
+
+\echo 'contenu de la table situation'
+SELECT * FROM situation;
+
+\echo 'contenu de la table accord'
+SELECT * FROM accord;

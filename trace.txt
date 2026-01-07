@@ -1,0 +1,177 @@
+\i fonctions.sql 
+CREATE FUNCTION
+===== TEST : calculer_age_etudiant =====
+ id_etudiant | age 
+-------------+-----
+           1 |  19
+           2 |  20
+           3 |  21
+           4 |  22
+           5 |  23
+           6 |  20
+           7 |  21
+           8 |  20
+           9 |  22
+          10 |  21
+(10 lignes)
+
+CREATE FUNCTION
+===== TEST : nb_etudiants_par_diplome =====
+     diplome      | total 
+------------------+-------
+ BUT Informatique |     5
+(1 ligne)
+
+CREATE FUNCTION
+===== TEST : situation_actuelle =====
+ id_etudiant | situation_actuelle 
+-------------+--------------------
+           1 | Emploi
+           2 | Etudes
+           3 | Sans activité
+           4 | Emploi
+           5 | Etudes
+           6 | Etudes
+           7 | Emploi
+           8 | Sans activité
+           9 | Emploi
+          10 | Etudes
+(10 lignes)
+
+CREATE FUNCTION
+===== TEST : nb_etudiants_en_emploi =====
+ total_en_emploi 
+-----------------
+               4
+(1 ligne)
+
+CREATE FUNCTION
+===== TEST : est_contactable =====
+ id_etudiant | contactable 
+-------------+-------------
+           1 | t
+           2 | t
+           3 | f
+           4 | t
+           5 | t
+           6 | t
+           7 | t
+           8 | f
+           9 | t
+          10 | t
+(10 lignes)
+
+CREATE FUNCTION
+===== TEST : anciennete_diplome =====
+ id_etudiant | anciennete 
+-------------+------------
+           1 |          1
+           2 |          2
+           3 |          3
+           4 |          4
+           5 |          5
+           6 |          1
+           7 |          2
+           8 |          1
+           9 |          3
+          10 |          2
+(10 lignes)
+
+CREATE FUNCTION
+psql:fonctions.sql:131: NOTICE:  le trigger « maj_date_situation » de la relation « situation » n'existe pas, poursuite du traitement
+DROP TRIGGER
+CREATE TRIGGER
+===== TEST TRIGGER : trg_date_situation =====
+INSERT 0 1
+ id_situation | id_etudiant | type_situation |       poste       | date_mise_a_jour 
+--------------+-------------+----------------+-------------------+------------------
+            1 |           1 | Emploi         | Développeuse Java | 2026-01-07
+           11 |           1 | Emploi         | Dev Java          | 2026-01-07
+(2 lignes)
+
+CREATE FUNCTION
+psql:fonctions.sql:153: NOTICE:  le trigger « nom_format » de la relation « etudiant » n'existe pas, poursuite du traitement
+DROP TRIGGER
+CREATE TRIGGER
+===== TEST TRIGGER : trigger_nom_majuscule =====
+INSERT 0 1
+ id_etudiant | prenom |  nom   
+-------------+--------+--------
+          11 | jean   | PASCAL
+(1 ligne)
+
+CREATE FUNCTION
+psql:fonctions.sql:177: NOTICE:  le trigger « maj_poste_defaut » de la relation « situation » n'existe pas, poursuite du traitement
+DROP TRIGGER
+CREATE TRIGGER
+===== TEST TRIGGER : trg_situation_poste_defaut =====
+INSERT 0 1
+ id_situation | id_etudiant | type_situation |       poste       
+--------------+-------------+----------------+-------------------
+            2 |           2 | Etudes         | 
+           12 |           2 | Emploi         | Poste non précisé
+(2 lignes)
+
+CREATE FUNCTION
+psql:fonctions.sql:201: NOTICE:  le trigger « verifier_email » de la relation « etudiant » n'existe pas, poursuite du traitement
+DROP TRIGGER
+CREATE TRIGGER
+===== TEST TRIGGER : trg_verifier_email (email correct) =====
+psql:fonctions.sql:212: ERREUR:  la valeur d'une clé dupliquée rompt la contrainte unique « etudiant_num_etudiant_key »
+DÉTAIL : La clé « (num_etudiant)=(20207777) » existe déjà.
+ id_etudiant | prenom |  nom   |        email        
+-------------+--------+--------+---------------------
+           7 | Bob    | DUPUIS | bob.dupuis@mail.com
+(1 ligne)
+
+===== TEST TRIGGER : trg_verifier_email (email incorrect) =====
+psql:fonctions.sql:218: ERREUR:  Format d email invalide
+CONTEXTE : fonction PL/pgSQL trg_verifier_email(), ligne 5 à RAISE
+contenu de la table etudiant
+ id_etudiant | num_etudiant |    ine    | prenom |   nom    | civilite | date_naissance |  departement  |     diplome      | annee_obtention | telephone  |          email          |    adresse    
+-------------+--------------+-----------+--------+----------+----------+----------------+---------------+------------------+-----------------+------------+-------------------------+---------------
+           1 | 20201234     | INE123456 | Ninon  | LEFEBVRE | Mme      | 2006-03-15     | Pas-de-Calais | BUT Informatique |            2025 | 0601020304 | ninon.lefebvre@mail.com | Warlus
+           2 | 20204567     | INE234567 | Emilie | DUPONT   | Mme      | 2005-07-10     | Nord          | BUT Informatique |            2024 | 0611223344 | emilie.dupont@mail.com  | Arras
+           3 | 20207890     | INE345678 | Lucas  | MARTIN   | M.       | 2004-11-22     | Somme         | BUT Informatique |            2023 | 0622334455 | lucas.martin@mail.com   | Amiens
+           4 | 20209999     | INE456789 | Sarah  | BERNARD  | Mme      | 2003-05-30     | Aisne         | BUT Informatique |            2022 | 0633445566 | sarah.bernard@mail.com  | Saint-Quentin
+           5 | 20201111     | INE567890 | Thomas | PETIT    | M.       | 2002-09-18     | Nord          | BUT Informatique |            2021 | 0644556677 | thomas.petit@mail.com   | Lille
+           6 | 20206666     | INE678901 | Alice  | MOREAU   | Mme      | 2005-02-20     | Nord          | BUT MMI          |            2025 | 0655667788 | alice.moreau@mail.com   | Lille
+           7 | 20207777     | INE789012 | Bob    | DUPUIS   | M.       | 2004-08-15     | Pas-de-Calais | BUT MMI          |            2024 | 0666778899 | bob.dupuis@mail.com     | Arras
+           8 | 20208888     | INE890123 | Clara  | LECLERC  | Mme      | 2005-12-05     | Somme         | BUT MMI          |            2025 | 0677889900 | clara.leclerc@mail.com  | Amiens
+           9 | 20209900     | INE901234 | David  | ROUSSEAU | M.       | 2003-04-10     | Aisne         | BUT MMI          |            2023 | 0688990011 | david.rousseau@mail.com | Saint-Quentin
+          10 | 20201010     | INE012345 | Eva    | LAMBERT  | Mme      | 2004-11-25     | Nord          | BUT MMI          |            2024 | 0699001122 | eva.lambert@mail.com    | Lille
+          11 | 20299999     | INE888888 | jean   | PASCAL   |          |                |               | BUT Informatique |            2025 |            |                         | 
+(11 lignes)
+
+contenu de la table situation
+ id_situation | id_etudiant | type_situation |          poste           |    entreprise    |         diplome_prepare         | date_mise_a_jour 
+--------------+-------------+----------------+--------------------------+------------------+---------------------------------+------------------
+            1 |           1 | Emploi         | Développeuse Java        | Capgemini        |                                 | 2026-01-07
+            2 |           2 | Etudes         |                          |                  | Master Informatique             | 2026-01-07
+            3 |           3 | Sans activité  |                          |                  |                                 | 2026-01-07
+            4 |           4 | Emploi         | Administratrice systèmes | OVHcloud         |                                 | 2026-01-07
+            5 |           5 | Etudes         |                          |                  | Licence professionnelle Dev Web | 2026-01-07
+            6 |           6 | Etudes         |                          |                  | Licence MMI                     | 2026-01-07
+            7 |           7 | Emploi         | Designer Web             | Agence Pixel     |                                 | 2026-01-07
+            8 |           8 | Sans activité  |                          |                  |                                 | 2026-01-07
+            9 |           9 | Emploi         | Développeur Multimedia   | Studio Graphique |                                 | 2026-01-07
+           10 |          10 | Etudes         |                          |                  | Master MMI                      | 2026-01-07
+           11 |           1 | Emploi         | Dev Java                 |                  |                                 | 2026-01-07
+           12 |           2 | Emploi         | Poste non précisé        |                  |                                 | 2026-01-07
+(12 lignes)
+
+contenu de la table accord
+ id_accord | id_etudiant | vacataire | proposition_stage | invitation_evenement | date_accord 
+-----------+-------------+-----------+-------------------+----------------------+-------------
+         1 |           1 | t         | t                 | t                    | 2026-01-07
+         2 |           2 | f         | t                 | t                    | 2026-01-07
+         3 |           3 | f         | f                 | f                    | 2026-01-07
+         4 |           4 | t         | f                 | t                    | 2026-01-07
+         5 |           5 | f         | t                 | f                    | 2026-01-07
+         6 |           6 | f         | t                 | t                    | 2026-01-07
+         7 |           7 | t         | f                 | t                    | 2026-01-07
+         8 |           8 | f         | f                 | f                    | 2026-01-07
+         9 |           9 | t         | t                 | t                    | 2026-01-07
+        10 |          10 | f         | t                 | f                    | 2026-01-07
+(10 lignes)
+
