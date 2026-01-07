@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Scanner;
 
 import static bd.GestionEtudiants.recupererSituation;
-import static bd.GestionEtudiants.sauvegarderSituation;
 
 public class TestApp {
     public static void main(String[] args) {
@@ -23,7 +22,7 @@ public class TestApp {
 
             int choix;
             do {
-                System.out.println("\n===== MENU PRINCIPAL =====");
+                System.out.println("===== MENU =====");
                 System.out.println("1. Ajouter un étudiant");
                 System.out.println("2. Lister les étudiants");
                 System.out.println("3. Modifier un étudiant");
@@ -34,7 +33,7 @@ public class TestApp {
                 System.out.println("0. Quitter");
                 System.out.print("Votre choix : ");
                 choix = sc.nextInt();
-                sc.nextLine(); // purge
+                sc.nextLine();
 
                 switch (choix) {
 
@@ -42,10 +41,27 @@ public class TestApp {
                         Etudiant e = new Etudiant();
 
                         System.out.print("Num étudiant : ");
-                        e.setNumEtudiant(sc.nextLine());
+                        String numEtudiant = sc.nextLine();
+                        if (GestionEtudiants.recupererEtudiant(numEtudiant) != null) {
+                            System.out.println("Ce numéro est déjà attribué à un étudiant");
+                            break;
+                        }
+                        e.setNumEtudiant(numEtudiant);
 
                         System.out.print("INE : ");
-                        e.setNumINE(sc.nextLine());
+                        String ine = sc.nextLine();
+                        boolean ineExiste = false;
+                        for (Etudiant etu : GestionEtudiants.listerTous()) {
+                            if (ine.equals(etu.getNumINE())) {
+                                ineExiste = true;
+                                break;
+                            }
+                        }
+                        if (ineExiste) {
+                            System.out.println("Ine déjà attribué à un autre étudiant");
+                            break;
+                        }
+                        e.setNumINE(ine);
 
                         System.out.print("Civilité : ");
                         e.setCivilite(sc.nextLine());
@@ -66,8 +82,8 @@ public class TestApp {
                         e.setDiplomeObtenu(sc.nextLine());
 
                         System.out.print("Année obtention : ");
-                        e.setAnneeObtention(sc.nextInt());
-                        sc.nextLine();
+                        String anneeStr = sc.nextLine();
+                        e.setAnneeObtention(Integer.parseInt(anneeStr));
 
                         System.out.print("Email : ");
                         e.setEmailPerso(sc.nextLine());
@@ -79,7 +95,7 @@ public class TestApp {
                         e.setAdressePostale(sc.nextLine());
 
                         GestionEtudiants.ajouterEtudiant(e);
-                        System.out.println("✅ Étudiant ajouté.");
+                        System.out.println("Étudiant ajouté.");
                     }
 
                     case 2 -> {
@@ -97,12 +113,13 @@ public class TestApp {
 
                         Etudiant e = GestionEtudiants.recupererEtudiant(id);
 
+                        // On vérifie si l'étudiant existe ou non
                         if (e == null) {
-                            System.out.println("❌ Étudiant introuvable.");
+                            System.out.println("L'étudiant n'existe pas.");
                             break;
                         }
 
-                        System.out.println("=== Laisser vide pour conserver la valeur actuelle ===");
+                        System.out.println("Ne rien écrire si vous voulez laisser la valeur déjà présente");
 
                         System.out.print("INE (" + e.getNumINE() + ") : ");
                         String ine = sc.nextLine();
@@ -149,17 +166,17 @@ public class TestApp {
                         if (!adr.isEmpty()) e.setAdressePostale(adr);
 
                         GestionEtudiants.modifierEtudiant(e);
-                        System.out.println("✅ Étudiant modifié.");
+                        System.out.println("Étudiant modifié.");
                     }
 
                     case 4 -> {
                         System.out.print("Num étudiant : ");
                         String refEtudiant = sc.nextLine();
 
-                        // Vérifier si l'étudiant existe
+                        // On vérifie si l'étudiant existe ou non
                         Etudiant e = GestionEtudiants.recupererEtudiant(refEtudiant);
                         if (e == null) {
-                            System.out.println("❌ Étudiant introuvable. Retour au menu.");
+                            System.out.println("Étudiant introuvable. Retour au menu.");
                             break;
                         }
 
@@ -182,7 +199,7 @@ public class TestApp {
                         s.setDiplomePrepare(dip.isEmpty() ? null : dip);
 
                         GestionEtudiants.sauvegarderSituation(s);
-                        System.out.println("✅ Situation enregistrée / modifiée.");
+                        System.out.println("Situation enregistrée / modifiée.");
                     }
 
                     case 5 -> {
@@ -195,7 +212,7 @@ public class TestApp {
                             System.out.println("Poste : " + s.getPoste());
                             System.out.println("MAJ : " + s.getDateMaj());
                         } else {
-                            System.out.println("❌ Aucune situation trouvée.");
+                            System.out.println("Aucune situation trouvée.");
                         }
                     }
 
@@ -203,10 +220,10 @@ public class TestApp {
                         System.out.print("Num étudiant : ");
                         String refEtudiant = sc.nextLine();
 
-                        // Vérifier si l'étudiant existe
+                        // On vérifie si l'étudiant existe ou non
                         Etudiant e = GestionEtudiants.recupererEtudiant(refEtudiant);
                         if (e == null) {
-                            System.out.println("❌ Étudiant introuvable. Retour au menu.");
+                            System.out.println("Étudiant introuvable. Retour au menu.");
                             break;
                         }
 
@@ -215,13 +232,13 @@ public class TestApp {
 
                         System.out.print("Accord accepté ? (true / false) : ");
                         boolean accepte = sc.nextBoolean();
-                        sc.nextLine(); // purge
+                        sc.nextLine();
 
                         modele.Accord a = new modele.Accord(type, accepte);
                         a.setRefEtudiant(refEtudiant);
 
                         GestionEtudiants.sauvegarderAccord(a);
-                        System.out.println("✅ Accord enregistré / modifié.");
+                        System.out.println("Accord enregistré / modifié.");
                     }
 
 
@@ -236,9 +253,9 @@ public class TestApp {
                         }
                     }
 
-                    case 0 -> System.out.println("👋 Au revoir !");
+                    case 0 -> System.out.println(" ");
 
-                    default -> System.out.println("❌ Choix invalide.");
+                    default -> System.out.println("Choix invalide.");
                 }
 
             } while (choix != 0);

@@ -20,7 +20,7 @@ public class InstallationBD {
         // 2. Création Table ETUDIANT
         String sqlEtu = "CREATE TABLE ETUDIANT (" +
                 "num_etudiant VARCHAR(20) PRIMARY KEY, " +
-                "num_ine VARCHAR(20), " +
+                "num_ine VARCHAR(20) UNIQUE ," +
                 "civilite VARCHAR(10), " +
                 "nom VARCHAR(50), " +
                 "prenom VARCHAR(50), " +
