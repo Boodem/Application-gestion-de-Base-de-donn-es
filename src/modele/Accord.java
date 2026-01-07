@@ -12,6 +12,11 @@ public class Accord {
     }
 
     public String getTypeAccord() { return typeAccord; }
+
+    public String getRefEtudiant() {
+        return refEtudiant;
+    }
+
     public boolean isEstAccepte() { return estAccepte; }
     public void setRefEtudiant(String refEtudiant) { this.refEtudiant = refEtudiant; }
 }

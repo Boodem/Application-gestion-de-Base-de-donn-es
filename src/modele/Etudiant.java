@@ -1,12 +1,12 @@
 package modele;
 
-import java.sql.Date;
+import java.sql.Date; // Pour gérer la date de naissance
 
 public class Etudiant {
     // Identifiants et État Civil
     private String numEtudiant;
     private String numINE;
-    private String civilite; // "M.", "Mme"
+    private String civilite; // "M.", "Mme", "Autre"
     private String nom;
     private String prenom;
     private Date dateNaissance;
@@ -60,3 +60,4 @@ public class Etudiant {
     public String getAdressePostale() { return adressePostale; }
     public void setAdressePostale(String a) { this.adressePostale = a; }
 }
+

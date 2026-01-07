@@ -4,90 +4,248 @@ import bd.ConnexionBD;
 import bd.InstallationBD;
 import bd.GestionEtudiants;
 import modele.Etudiant;
+import modele.Situation;
 
-import java.sql.Connection;
-import java.sql.Date;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.List;
+import java.util.Scanner;
+
+import static bd.GestionEtudiants.recupererSituation;
+import static bd.GestionEtudiants.sauvegarderSituation;
 
 public class TestApp {
-
     public static void main(String[] args) {
-        System.out.println("==========================================");
-        System.out.println("   POPULATION DE LA BASE   ");
-        System.out.println("==========================================");
+        try (Scanner sc = new Scanner(System.in)) {
 
-        try {
-            // 1. ON VIDE TOUT ET ON RECRÉE (Pour partir propre)
-            System.out.println("[1] Nettoyage de la base...");
             try (Connection conn = ConnexionBD.connecter()) {
                 InstallationBD.creerToutesTables(conn);
             }
 
-            // 2. INSERTION DES 5 PERSONNAGES
-            System.out.println("[2] Ajout des étudiants...");
+            int choix;
+            do {
+                System.out.println("\n===== MENU PRINCIPAL =====");
+                System.out.println("1. Ajouter un étudiant");
+                System.out.println("2. Lister les étudiants");
+                System.out.println("3. Modifier un étudiant");
+                System.out.println("4. Ajouter / modifier une situation");
+                System.out.println("5. Afficher la situation d’un étudiant");
+                System.out.println("6. Ajouter / modifier un accord");
+                System.out.println("7. Afficher les accords d’un étudiant");
+                System.out.println("0. Quitter");
+                System.out.print("Votre choix : ");
+                choix = sc.nextInt();
+                sc.nextLine(); // purge
 
-            // --- Team 7 (Naruto) ---
-            creerRapide("2024001", "KONOHA001", "M.", "UZUMAKI", "Naruto",
-                    "2002-10-10", "Informatique", "BUT Informatique", 2024,
-                    "hokage.orange@konoha.fr", "06.10.10.10.10", "1 Place du Village Caché");
+                switch (choix) {
 
-            creerRapide("2024002", "KONOHA002", "M.", "UCHIHA", "Sasuke",
-                    "2002-07-23", "Réseaux & Télécoms", "BUT R&T", 2024,
-                    "vengeur.sombre@konoha.fr", "06.23.07.00.00", "Quartier Uchiha, Konoha");
+                    case 1 -> {
+                        Etudiant e = new Etudiant();
 
-            creerRapide("2024003", "KONOHA003", "Mme", "HARUNO", "Sakura",
-                    "2002-03-28", "Génie Biologique", "BUT GB", 2024,
-                    "sakura.medic@konoha.fr", "06.28.03.00.00", "Hôpital de Konoha");
+                        System.out.print("Num étudiant : ");
+                        e.setNumEtudiant(sc.nextLine());
 
-            // --- Team Raimon (Inazuma Eleven) ---
-            creerRapide("2024004", "RAIMON001", "M.", "EVANS", "Mark",
-                    "2004-08-22", "GEA", "BUT GEA", 2025,
-                    "mamoru.endou@raimon.jp", "07.01.01.01.01", "Tour d'Acier, Inazuma Town");
+                        System.out.print("INE : ");
+                        e.setNumINE(sc.nextLine());
 
-            creerRapide("2024005", "RAIMON002", "M.", "BLAZE", "Axel",
-                    "2004-05-30", "Informatique", "BUT Informatique", 2025,
-                    "gouenji.striker@raimon.jp", "07.10.09.08.07", "Hôpital Inazuma, Chambre Julia");
+                        System.out.print("Civilité : ");
+                        e.setCivilite(sc.nextLine());
 
-            System.out.println("5 Étudiants ajoutés avec succès !");
+                        System.out.print("Nom : ");
+                        e.setNom(sc.nextLine());
 
-            // 3. VÉRIFICATION (Affichage)
-            System.out.println("\n[3] Liste actuelle en base :");
-            List<Etudiant> liste = GestionEtudiants.listerTous();
+                        System.out.print("Prénom : ");
+                        e.setPrenom(sc.nextLine());
 
-            // Affichage format tableau simple dans la console
-            System.out.printf("%-10s %-15s %-15s %-20s %-25s%n", "ID", "NOM", "PRENOM", "DIPLOME", "EMAIL");
-            System.out.println("---------------------------------------------------------------------------------");
-            for (Etudiant e : liste) {
-                System.out.printf("%-10s %-15s %-15s %-20s %-25s%n",
-                        e.getNumEtudiant(), e.getNom(), e.getPrenom(), e.getDiplomeObtenu(), e.getEmailPerso());
-            }
+                        System.out.print("Date naissance (YYYY-MM-DD) : ");
+                        e.setDateNaissance(Date.valueOf(sc.nextLine()));
 
-        } catch (SQLException ex) {
-            ex.printStackTrace();
+                        System.out.print("Département : ");
+                        e.setDepartement(sc.nextLine());
+
+                        System.out.print("Diplôme obtenu : ");
+                        e.setDiplomeObtenu(sc.nextLine());
+
+                        System.out.print("Année obtention : ");
+                        e.setAnneeObtention(sc.nextInt());
+                        sc.nextLine();
+
+                        System.out.print("Email : ");
+                        e.setEmailPerso(sc.nextLine());
+
+                        System.out.print("Téléphone : ");
+                        e.setTelPerso(sc.nextLine());
+
+                        System.out.print("Adresse : ");
+                        e.setAdressePostale(sc.nextLine());
+
+                        GestionEtudiants.ajouterEtudiant(e);
+                        System.out.println("✅ Étudiant ajouté.");
+                    }
+
+                    case 2 -> {
+                        List<Etudiant> liste = GestionEtudiants.listerTous();
+                        for (Etudiant e : liste) {
+                            System.out.println(e.getNumEtudiant() + " | " +
+                                    e.getNom() + " " + e.getPrenom() +
+                                    " | " + e.getDiplomeObtenu());
+                        }
+                    }
+
+                    case 3 -> {
+                        System.out.print("Num étudiant à modifier : ");
+                        String id = sc.nextLine();
+
+                        Etudiant e = GestionEtudiants.recupererEtudiant(id);
+
+                        if (e == null) {
+                            System.out.println("❌ Étudiant introuvable.");
+                            break;
+                        }
+
+                        System.out.println("=== Laisser vide pour conserver la valeur actuelle ===");
+
+                        System.out.print("INE (" + e.getNumINE() + ") : ");
+                        String ine = sc.nextLine();
+                        if (!ine.isEmpty()) e.setNumINE(ine);
+
+                        System.out.print("Civilité (" + e.getCivilite() + ") : ");
+                        String civ = sc.nextLine();
+                        if (!civ.isEmpty()) e.setCivilite(civ);
+
+                        System.out.print("Nom (" + e.getNom() + ") : ");
+                        String nom = sc.nextLine();
+                        if (!nom.isEmpty()) e.setNom(nom);
+
+                        System.out.print("Prénom (" + e.getPrenom() + ") : ");
+                        String prenom = sc.nextLine();
+                        if (!prenom.isEmpty()) e.setPrenom(prenom);
+
+                        System.out.print("Date naissance (" + e.getDateNaissance() + ") : ");
+                        String date = sc.nextLine();
+                        if (!date.isEmpty()) e.setDateNaissance(Date.valueOf(date));
+
+                        System.out.print("Département (" + e.getDepartement() + ") : ");
+                        String dep = sc.nextLine();
+                        if (!dep.isEmpty()) e.setDepartement(dep);
+
+                        System.out.print("Diplôme (" + e.getDiplomeObtenu() + ") : ");
+                        String dip = sc.nextLine();
+                        if (!dip.isEmpty()) e.setDiplomeObtenu(dip);
+
+                        System.out.print("Année obtention (" + e.getAnneeObtention() + ") : ");
+                        String annee = sc.nextLine();
+                        if (!annee.isEmpty()) e.setAnneeObtention(Integer.parseInt(annee));
+
+                        System.out.print("Email (" + e.getEmailPerso() + ") : ");
+                        String email = sc.nextLine();
+                        if (!email.isEmpty()) e.setEmailPerso(email);
+
+                        System.out.print("Téléphone (" + e.getTelPerso() + ") : ");
+                        String tel = sc.nextLine();
+                        if (!tel.isEmpty()) e.setTelPerso(tel);
+
+                        System.out.print("Adresse (" + e.getAdressePostale() + ") : ");
+                        String adr = sc.nextLine();
+                        if (!adr.isEmpty()) e.setAdressePostale(adr);
+
+                        GestionEtudiants.modifierEtudiant(e);
+                        System.out.println("✅ Étudiant modifié.");
+                    }
+
+                    case 4 -> {
+                        System.out.print("Num étudiant : ");
+                        String refEtudiant = sc.nextLine();
+
+                        // Vérifier si l'étudiant existe
+                        Etudiant e = GestionEtudiants.recupererEtudiant(refEtudiant);
+                        if (e == null) {
+                            System.out.println("❌ Étudiant introuvable. Retour au menu.");
+                            break;
+                        }
+
+                        Situation s = new Situation();
+                        s.setRefEtudiant(refEtudiant);
+
+                        System.out.print("Type d'activité : ");
+                        s.setTypeActivite(sc.nextLine());
+
+                        System.out.print("Entreprise (ou vide) : ");
+                        String ent = sc.nextLine();
+                        s.setEntreprise(ent.isEmpty() ? null : ent);
+
+                        System.out.print("Poste (ou vide) : ");
+                        String poste = sc.nextLine();
+                        s.setPoste(poste.isEmpty() ? null : poste);
+
+                        System.out.print("Diplôme préparé (ou vide) : ");
+                        String dip = sc.nextLine();
+                        s.setDiplomePrepare(dip.isEmpty() ? null : dip);
+
+                        GestionEtudiants.sauvegarderSituation(s);
+                        System.out.println("✅ Situation enregistrée / modifiée.");
+                    }
+
+                    case 5 -> {
+                        System.out.print("Num étudiant : ");
+                        Situation s = recupererSituation(sc.nextLine());
+
+                        if (s != null) {
+                            System.out.println("Activité : " + s.getTypeActivite());
+                            System.out.println("Entreprise : " + s.getEntreprise());
+                            System.out.println("Poste : " + s.getPoste());
+                            System.out.println("MAJ : " + s.getDateMaj());
+                        } else {
+                            System.out.println("❌ Aucune situation trouvée.");
+                        }
+                    }
+
+                    case 6 -> {
+                        System.out.print("Num étudiant : ");
+                        String refEtudiant = sc.nextLine();
+
+                        // Vérifier si l'étudiant existe
+                        Etudiant e = GestionEtudiants.recupererEtudiant(refEtudiant);
+                        if (e == null) {
+                            System.out.println("❌ Étudiant introuvable. Retour au menu.");
+                            break;
+                        }
+
+                        System.out.print("Type d'accord (ex: PROPOSITION_STAGE) : ");
+                        String type = sc.nextLine();
+
+                        System.out.print("Accord accepté ? (true / false) : ");
+                        boolean accepte = sc.nextBoolean();
+                        sc.nextLine(); // purge
+
+                        modele.Accord a = new modele.Accord(type, accepte);
+                        a.setRefEtudiant(refEtudiant);
+
+                        GestionEtudiants.sauvegarderAccord(a);
+                        System.out.println("✅ Accord enregistré / modifié.");
+                    }
+
+
+                    case 7 -> {
+                        System.out.print("Num étudiant : ");
+                        List<modele.Accord> accords =
+                                GestionEtudiants.listerAccords(sc.nextLine());
+
+                        for (modele.Accord a : accords) {
+                            System.out.println(a.getTypeAccord() +
+                                    " : " + (a.isEstAccepte() ? "ACCEPTÉ" : "REFUSÉ"));
+                        }
+                    }
+
+                    case 0 -> System.out.println("👋 Au revoir !");
+
+                    default -> System.out.println("❌ Choix invalide.");
+                }
+
+            } while (choix != 0);
+
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
     }
 
-    // --- PETITE MÉTHODE POUR ALLER PLUS VITE ---
-    // (Évite de faire 12 "setters" à chaque fois dans le main)
-    private static void creerRapide(String id, String ine, String civ, String nom, String prenom,
-                                    String dateNaiss, String dept, String diplome, int annee,
-                                    String email, String tel, String adresse) throws SQLException {
-
-        Etudiant e = new Etudiant();
-        e.setNumEtudiant(id);
-        e.setNumINE(ine);
-        e.setCivilite(civ);
-        e.setNom(nom);
-        e.setPrenom(prenom);
-        e.setDateNaissance(Date.valueOf(dateNaiss)); // Format YYYY-MM-DD
-        e.setDepartement(dept);
-        e.setDiplomeObtenu(diplome);
-        e.setAnneeObtention(annee);
-        e.setEmailPerso(email);
-        e.setTelPerso(tel);
-        e.setAdressePostale(adresse);
-
-        GestionEtudiants.ajouterEtudiant(e);
-    }
 }
