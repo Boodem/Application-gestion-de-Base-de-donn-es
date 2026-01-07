@@ -127,6 +127,10 @@ DÉTAIL : La clé « (num_etudiant)=(20207777) » existe déjà.
 ===== TEST TRIGGER : trg_verifier_email (email incorrect) =====
 psql:fonctions.sql:218: ERREUR:  Format d email invalide
 CONTEXTE : fonction PL/pgSQL trg_verifier_email(), ligne 5 à RAISE
+
+
+
+
 contenu de la table etudiant
  id_etudiant | num_etudiant |    ine    | prenom |   nom    | civilite | date_naissance |  departement  |     diplome      | annee_obtention | telephone  |          email          |    adresse    
 -------------+--------------+-----------+--------+----------+----------+----------------+---------------+------------------+-----------------+------------+-------------------------+---------------
