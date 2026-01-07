@@ -51,11 +51,11 @@ CREATE TABLE accord (
 INSERT INTO etudiant 
 (num_etudiant, ine, prenom, nom, civilite, date_naissance, departement, diplome, annee_obtention, telephone, email, adresse)
 VALUES
-('20201234', 'INE123456', 'Ninon', 'Lefebvre', 'Mme', '2006-03-15', 'Pas-de-Calais', 'BUT Informatique', 2025, '0601020304', 'ninon.lefebvre@mail.com', 'Warlus'),
-('20204567', 'INE234567', 'Emilie', 'Dupont', 'Mme', '2005-07-10', 'Nord', 'BUT Informatique', 2024, '0611223344', 'emilie.dupont@mail.com', 'Arras'),
-('20207890', 'INE345678', 'Lucas', 'Martin', 'M.', '2004-11-22', 'Somme', 'BUT Informatique', 2023, '0622334455', 'lucas.martin@mail.com', 'Amiens'),
-('20209999', 'INE456789', 'Sarah', 'Bernard', 'Mme', '2003-05-30', 'Aisne', 'BUT Informatique', 2022, '0633445566', 'sarah.bernard@mail.com', 'Saint-Quentin'),
-('20201111', 'INE567890', 'Thomas', 'Petit', 'M.', '2002-09-18', 'Nord', 'BUT Informatique', 2021, '0644556677', 'thomas.petit@mail.com', 'Lille');
+('20201234', 'INE123456', 'Ninon', 'LEFEBVRE', 'Mme', '2006-03-15', 'Pas-de-Calais', 'BUT Informatique', 2025, '0601020304', 'ninon.lefebvre@mail.com', 'Warlus'),
+('20204567', 'INE234567', 'Emilie', 'DUPONT', 'Mme', '2005-07-10', 'Nord', 'BUT Informatique', 2024, '0611223344', 'emilie.dupont@mail.com', 'Arras'),
+('20207890', 'INE345678', 'Lucas', 'MARTIN', 'M.', '2004-11-22', 'Somme', 'BUT Informatique', 2023, '0622334455', 'lucas.martin@mail.com', 'Amiens'),
+('20209999', 'INE456789', 'Sarah', 'BERNARD', 'Mme', '2003-05-30', 'Aisne', 'BUT Informatique', 2022, '0633445566', 'sarah.bernard@mail.com', 'Saint-Quentin'),
+('20201111', 'INE567890', 'Thomas', 'PETIT', 'M.', '2002-09-18', 'Nord', 'BUT Informatique', 2021, '0644556677', 'thomas.petit@mail.com', 'Lille');
 
 
 INSERT INTO situation 
