@@ -22,9 +22,10 @@ public class InstallationBD {
 
         System.out.println("Réinitialisation de la structure BD");
 
-        stmt.executeUpdate("DROP TABLE IF EXISTS ACCORD");
-        stmt.executeUpdate("DROP TABLE IF EXISTS SITUATION");
-        stmt.executeUpdate("DROP TABLE IF EXISTS ETUDIANT");
+        try { stmt.executeUpdate("DROP TABLE ACCORD"); } catch (SQLException ignored) {}
+        try { stmt.executeUpdate("DROP TABLE SITUATION"); } catch (SQLException ignored) {}
+        try { stmt.executeUpdate("DROP TABLE ETUDIANT"); } catch (SQLException ignored) {}
+
 
         String sqlEtu = "CREATE TABLE ETUDIANT (" +
                 "num_etudiant VARCHAR(20) PRIMARY KEY, " +
@@ -43,7 +44,7 @@ public class InstallationBD {
         System.out.println("Table ETUDIANT créée.");
 
         String sqlSit = "CREATE TABLE SITUATION (" +
-                "id_situation SERIAL PRIMARY KEY, " +
+                "id_situation INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, " +
                 "ref_etudiant VARCHAR(20) REFERENCES ETUDIANT(num_etudiant), " +
                 "type_activite VARCHAR(50), " +
                 "entreprise VARCHAR(100), " +
@@ -54,7 +55,7 @@ public class InstallationBD {
         System.out.println("Table SITUATION créée.");
 
         String sqlAcc = "CREATE TABLE ACCORD (" +
-                "id_accord SERIAL PRIMARY KEY, " +
+                "id_accord INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, " +
                 "ref_etudiant VARCHAR(20) REFERENCES ETUDIANT(num_etudiant), " +
                 "type_accord VARCHAR(50), " +
                 "est_accepte BOOLEAN)";
@@ -75,33 +76,42 @@ public class InstallationBD {
 
         System.out.println("Insertion de données de test...");
 
-        stmt.executeUpdate("""
-        INSERT INTO ETUDIANT 
-        (num_etudiant, num_ine, civilite, nom, prenom, date_naissance, departement,
-         diplome_obtenu, annee_obtention, email_perso, tel_perso, adresse_postale)
-        VALUES
-        ('E001', 'INE001', 'M', 'Dupont', 'Lucas', '2002-05-12', 'Informatique',
-         'Bac Général', 2020, 'lucas.dupont@mail.fr', '0600000001', 'Lens'),
-        ('E002', 'INE002', 'F', 'Martin', 'Emma', '2003-03-20', 'Informatique',
-         'Bac STI2D', 2021, 'emma.martin@mail.fr', '0600000002', 'Arras')
-        ON CONFLICT DO NOTHING
-    """);
+        // Étudiants
+        stmt.executeUpdate(
+                "INSERT INTO ETUDIANT (num_etudiant, num_ine, civilite, nom, prenom, date_naissance, departement, " +
+                        "diplome_obtenu, annee_obtention, email_perso, tel_perso, adresse_postale) " +
+                        "VALUES ('E001', 'INE001', 'M', 'Dupont', 'Lucas', DATE('2002-05-12'), 'Informatique', " +
+                        "'Bac Général', 2020, 'lucas.dupont@mail.fr', '0600000001', 'Lens')"
+        );
 
-        stmt.executeUpdate("""
-        INSERT INTO SITUATION
-        (ref_etudiant, type_activite, entreprise, poste, diplome_prepare)
-        VALUES
-        ('E001', 'Stage', 'Capgemini', 'Développeur Java', NULL),
-        ('E002', 'Études', NULL, NULL, 'BUT Informatique')
-    """);
+        stmt.executeUpdate(
+                "INSERT INTO ETUDIANT (num_etudiant, num_ine, civilite, nom, prenom, date_naissance, departement, " +
+                        "diplome_obtenu, annee_obtention, email_perso, tel_perso, adresse_postale) " +
+                        "VALUES ('E002', 'INE002', 'F', 'Martin', 'Emma', DATE('2003-03-20'), 'Informatique', " +
+                        "'Bac STI2D', 2021, 'emma.martin@mail.fr', '0600000002', 'Arras')"
+        );
 
-        stmt.executeUpdate("""
-        INSERT INTO ACCORD
-        (ref_etudiant, type_accord, est_accepte)
-        VALUES
-        ('E001', 'PROPOSITION_STAGE', true),
-        ('E002', 'PROPOSITION_ALTERNANCE', false)
-    """);
+        // Situations
+        stmt.executeUpdate(
+                "INSERT INTO SITUATION (ref_etudiant, type_activite, entreprise, poste, diplome_prepare, date_maj) " +
+                        "VALUES ('E001', 'Stage', 'Capgemini', 'Développeur Java', NULL, CURRENT_DATE)"
+        );
+
+        stmt.executeUpdate(
+                "INSERT INTO SITUATION (ref_etudiant, type_activite, entreprise, poste, diplome_prepare, date_maj) " +
+                        "VALUES ('E002', 'Études', NULL, NULL, 'BUT Informatique', CURRENT_DATE)"
+        );
+
+        // Accords
+        stmt.executeUpdate(
+                "INSERT INTO ACCORD (ref_etudiant, type_accord, est_accepte) " +
+                        "VALUES ('E001', 'PROPOSITION_STAGE', true)"
+        );
+
+        stmt.executeUpdate(
+                "INSERT INTO ACCORD (ref_etudiant, type_accord, est_accepte) " +
+                        "VALUES ('E002', 'PROPOSITION_ALTERNANCE', false)"
+        );
 
         stmt.close();
         System.out.println("Données de test insérées.");

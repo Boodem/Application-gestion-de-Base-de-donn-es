@@ -204,8 +204,6 @@ BEFORE INSERT OR UPDATE ON etudiant
 FOR EACH ROW
 EXECUTE FUNCTION trg_verifier_email();
 
-
-
 -- Test trigger email correct
 \echo '===== TEST TRIGGER : trg_verifier_email (email correct) ====='
 INSERT INTO etudiant (num_etudiant, ine, prenom, nom, email, diplome, annee_obtention)

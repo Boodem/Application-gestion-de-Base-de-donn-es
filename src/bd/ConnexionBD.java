@@ -11,15 +11,8 @@ public class ConnexionBD {
     /**
      * l'URL de connexion à la base de données PostgreSQL.
      */
-    private static final String URL = "jdbc:postgresql://localhost:5432/sae_s3_a_01";
-    /**
-     * le nom d'utilisateur de la base de données.
-     */
-    private static final String USER = "postgres";
-    /**
-     * le mot de passe de l'utilisateur de la base de données.
-     */
-    private static final String PASS = "azerty";
+    private static final String URL = "jdbc:derby:sae_bd;create=true";
+
 
 
     /**
@@ -34,10 +27,11 @@ public class ConnexionBD {
      */
     public static Connection connecter() throws SQLException {
         try {
-            Class.forName("org.postgresql.Driver");
+            Class.forName("org.apache.derby.jdbc.EmbeddedDriver");
         } catch (ClassNotFoundException e) {
-            System.err.println("Driver JDBC non trouvé !");
+            System.err.println("Driver Derby non trouvé !");
+            e.printStackTrace();
         }
-        return DriverManager.getConnection(URL, USER, PASS);
+        return DriverManager.getConnection(URL);
     }
 }
