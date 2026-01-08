@@ -12,24 +12,44 @@ import java.util.Scanner;
 
 import static bd.GestionEtudiants.recupererSituation;
 
+/**
+ * Application console de test pour la gestion des étudiants, situations et accords.
+ * Cette application permet :
+ *     La création initiale de la base et l’insertion de données de test<
+ *     La gestion CRUD des étudiants
+ *     La gestion des situations des étudiants
+ *     La gestion des accords (ajout, modification, suppression)
+ * L'application utilise la classe  GestionEtudiants pour toutes les interactions avec la base de données.
+ */
 public class TestApp {
+    /**
+     * Affiche un menu interactif permettant d'exécuter différentes opérations sur la base de données :
+     * ajouter, lister, modifier et supprimer des étudiants,
+     * ainsi que gérer leurs situations et accords.
+     * @param args arguments de la ligne de commande
+     */
     public static void main(String[] args) {
         try (Scanner sc = new Scanner(System.in)) {
-
+            // Initialisation de la base et insertion de données
             try (Connection conn = ConnexionBD.connecter()) {
                 InstallationBD.creerToutesTables(conn);
+                InstallationBD.insererDonneesTest(conn);
             }
 
-            int choix;
+            int choix; // nombre choisi par l'utilisateur
+            // affichage du menu
             do {
-                System.out.println("===== MENU =====");
+                System.out.println("Menu");
                 System.out.println("1. Ajouter un étudiant");
                 System.out.println("2. Lister les étudiants");
                 System.out.println("3. Modifier un étudiant");
-                System.out.println("4. Ajouter / modifier une situation");
-                System.out.println("5. Afficher la situation d’un étudiant");
-                System.out.println("6. Ajouter / modifier un accord");
-                System.out.println("7. Afficher les accords d’un étudiant");
+                System.out.println("4. Supprimer un étudiant");
+                System.out.println("5. Ajouter / modifier une situation");
+                System.out.println("6. Afficher la situation d’un étudiant");
+                System.out.println("7. Supprimer la situation d’un étudiant");
+                System.out.println("8. Ajouter / modifier un accord");
+                System.out.println("9. Afficher les accords d’un étudiant");
+                System.out.println("10. Supprimer un accord d’un étudiant");
                 System.out.println("0. Quitter");
                 System.out.print("Votre choix : ");
                 choix = sc.nextInt();
@@ -100,11 +120,36 @@ public class TestApp {
 
                     case 2 -> {
                         List<Etudiant> liste = GestionEtudiants.listerTous();
-                        for (Etudiant e : liste) {
-                            System.out.println(e.getNumEtudiant() + " | " +
-                                    e.getNom() + " " + e.getPrenom() +
-                                    " | " + e.getDiplomeObtenu());
+                        if (liste.isEmpty()) {
+                            System.out.println("Aucun étudiant enregistré.");
+                            break;
                         }
+
+                        System.out.println("------------------------------------------------------------------------------------------------------------------------------------");
+                        System.out.printf(
+                                "| %-12s | %-12s | %-8s | %-15s | %-15s | %-12s | %-12s | %-15s | %-6s | %-25s | %-15s | %-20s |\n",
+                                "NUM_ETU", "INE", "CIVILITE", "NOM", "PRENOM", "NAISSANCE",
+                                "DEP", "DIPLOME", "ANNEE", "EMAIL", "TEL", "ADRESSE"
+                        );
+                        System.out.println("------------------------------------------------------------------------------------------------------------------------------------");
+                        for (Etudiant e : liste) {
+                            System.out.printf(
+                                    "| %-12s | %-12s | %-8s | %-15s | %-15s | %-12s | %-12s | %-15s | %-6s | %-25s | %-15s | %-20s |\n",
+                                    e.getNumEtudiant(),
+                                    e.getNumINE(),
+                                    e.getCivilite(),
+                                    e.getNom(),
+                                    e.getPrenom(),
+                                    e.getDateNaissance(),
+                                    e.getDepartement(),
+                                    e.getDiplomeObtenu(),
+                                    e.getAnneeObtention(),
+                                    e.getEmailPerso(),
+                                    e.getTelPerso(),
+                                    e.getAdressePostale()
+                            );
+                        }
+                        System.out.println("------------------------------------------------------------------------------------------------------------------------------------");
                     }
 
                     case 3 -> {
@@ -170,6 +215,32 @@ public class TestApp {
                     }
 
                     case 4 -> {
+                        System.out.print("Num étudiant à supprimer : ");
+                        String num = sc.nextLine();
+
+                        Etudiant e = GestionEtudiants.recupererEtudiant(num);
+                        if (e == null) {
+                            System.out.println("L'étudiant n'est pas présent dans la base de données.");
+                            break;
+                        }
+
+                        System.out.println("Confirmer la suppression ? (oui / non) : ");
+                        String confirmation = sc.nextLine();
+                        if (!confirmation.equals("oui")) {
+                            System.out.println("Suppression annulée.");
+                            break;
+                        }
+
+                        try {
+                            GestionEtudiants.supprimerEtudiant(num);
+                            System.out.println("L'étudiant a été supprimé");
+                        } catch (SQLException ex) {
+                            System.out.println("Erreur de suppression.");
+                            ex.printStackTrace();
+                        }
+                    }
+
+                    case 5 -> {
                         System.out.print("Num étudiant : ");
                         String refEtudiant = sc.nextLine();
 
@@ -202,7 +273,7 @@ public class TestApp {
                         System.out.println("Situation enregistrée / modifiée.");
                     }
 
-                    case 5 -> {
+                    case 6 -> {
                         System.out.print("Num étudiant : ");
                         Situation s = recupererSituation(sc.nextLine());
 
@@ -216,14 +287,42 @@ public class TestApp {
                         }
                     }
 
-                    case 6 -> {
+                    case 7 -> {
+                        System.out.print("Num étudiant : ");
+                        String refEtudiant = sc.nextLine();
+
+                        Etudiant e = GestionEtudiants.recupererEtudiant(refEtudiant);
+                        if (e == null) {
+                            System.out.println("Étudiant introuvable.");
+                            break;
+                        }
+
+                        Situation s = GestionEtudiants.recupererSituation(refEtudiant);
+                        if (s == null) {
+                            System.out.println("Aucune situation à supprimer.");
+                            break;
+                        }
+
+                        System.out.print("Supprimer la situation ? (oui / non) : ");
+                        String confirm = sc.nextLine();
+
+                        if (!confirm.equalsIgnoreCase("oui")) {
+                            System.out.println("Suppression annulée.");
+                            break;
+                        }
+
+                        GestionEtudiants.supprimerSituation(refEtudiant);
+                        System.out.println("Situation supprimée.");
+                    }
+
+                    case 8 -> {
                         System.out.print("Num étudiant : ");
                         String refEtudiant = sc.nextLine();
 
                         // On vérifie si l'étudiant existe ou non
                         Etudiant e = GestionEtudiants.recupererEtudiant(refEtudiant);
                         if (e == null) {
-                            System.out.println("Étudiant introuvable. Retour au menu.");
+                            System.out.println("Étudiant introuvable.");
                             break;
                         }
 
@@ -242,7 +341,7 @@ public class TestApp {
                     }
 
 
-                    case 7 -> {
+                    case 9 -> {
                         System.out.print("Num étudiant : ");
                         List<modele.Accord> accords =
                                 GestionEtudiants.listerAccords(sc.nextLine());
@@ -252,6 +351,34 @@ public class TestApp {
                                     " : " + (a.isEstAccepte() ? "ACCEPTÉ" : "REFUSÉ"));
                         }
                     }
+
+                    case 10 -> {
+                        System.out.print("Num étudiant : ");
+                        String refEtudiant = sc.nextLine();
+
+                        Etudiant e = GestionEtudiants.recupererEtudiant(refEtudiant);
+                        if (e == null) {
+                            System.out.println("Étudiant introuvable.");
+                            break;
+                        }
+
+                        List<modele.Accord> accords = GestionEtudiants.listerAccords(refEtudiant);
+                        if (accords.isEmpty()) {
+                            System.out.println("Aucun accord à supprimer.");
+                            break;
+                        }
+                        System.out.print("Confirmer la suppression ? (oui / non) : ");
+                        String confirm = sc.nextLine();
+
+                        if (!confirm.equalsIgnoreCase("oui")) {
+                            System.out.println("Suppression annulée.");
+                            break;
+                        }
+
+                        GestionEtudiants.supprimerTousAccords(refEtudiant);;
+                        System.out.println("Accord supprimé.");
+                    }
+
 
                     case 0 -> System.out.println(" ");
 

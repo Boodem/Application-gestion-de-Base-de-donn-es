@@ -3,16 +3,20 @@ package modele;
 import java.sql.Date;
 
 public class Situation {
-    private int idSituation;
-    private String refEtudiant;
-    private String typeActivite; // "Emploi", "Etudes", "Sans activité"
-    private String entreprise;
-    private String poste;
-    private String diplomePrepare; // Ajouté pour respecter le sujet
-    private Date dateMaj;
+    private int idSituation; //la situation de l'élève
+    private String refEtudiant; // le numéro étudiant
+    private String typeActivite; // le type d'activité de l'activité (emploi, sans activité, etc)
+    private String entreprise; // le nom de l'entreprise où l'ancien étudiant travaille
+    private String poste; // le nom du poste occupé par l'ancien élève
+    private String diplomePrepare; // le diplôme qui a été préparé par l'étudiant
+    private Date dateMaj; // la date de la dernière modification
 
     public Situation() {}
 
+    /*
+    Le constructeur
+    params : les différents attributs de classe
+     */
     public Situation(String refEtudiant, String type, String ent, String poste, String diplome) {
         this.refEtudiant = refEtudiant;
         this.typeActivite = type;
@@ -21,26 +25,22 @@ public class Situation {
         this.diplomePrepare = diplome;
     }
 
-    // Getters / Setters
+    // getter
     public int getIdSituation() { return idSituation; }
-    public void setIdSituation(int id) { this.idSituation = id; }
-
     public String getRefEtudiant() { return refEtudiant; }
-    public void setRefEtudiant(String ref) { this.refEtudiant = ref; }
-
     public String getTypeActivite() { return typeActivite; }
-    public void setTypeActivite(String t) { this.typeActivite = t; }
-
     public String getEntreprise() { return entreprise; }
-    public void setEntreprise(String e) { this.entreprise = e; }
-
     public String getPoste() { return poste; }
-    public void setPoste(String p) { this.poste = p; }
-
     public String getDiplomePrepare() { return diplomePrepare; }
-    public void setDiplomePrepare(String d) { this.diplomePrepare = d; }
-
     public Date getDateMaj() { return dateMaj; }
+
+    // setter
+    public void setIdSituation(int id) { this.idSituation = id; }
+    public void setRefEtudiant(String ref) { this.refEtudiant = ref; }
+    public void setTypeActivite(String t) { this.typeActivite = t; }
+    public void setEntreprise(String e) { this.entreprise = e; }
+    public void setPoste(String p) { this.poste = p; }
+    public void setDiplomePrepare(String d) { this.diplomePrepare = d; }
     public void setDateMaj(Date d) { this.dateMaj = d; }
 }
 

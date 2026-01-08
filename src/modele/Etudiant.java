@@ -3,61 +3,47 @@ package modele;
 import java.sql.Date; // Pour gérer la date de naissance
 
 public class Etudiant {
-    // Identifiants et État Civil
-    private String numEtudiant;
-    private String numINE;
+    private String numEtudiant; // le numéro de l'étudiant
+    private String numINE; // le numéro INE de l'étudiant
     private String civilite; // "M.", "Mme", "Autre"
-    private String nom;
-    private String prenom;
-    private Date dateNaissance;
-
-    // Cursus
-    private String departement; // Ex: "Informatique"
-    private String diplomeObtenu; // Ex: "BUT"
-    private int anneeObtention;
-
-    // Contact
-    private String emailPerso;
-    private String telPerso;
-    private String adressePostale;
+    private String nom; // le nom de l'étudiant
+    private String prenom; // le prénom de l'étudiant
+    private Date dateNaissance; // la date de naissance de l'étudiant
+    private String departement; // le domaine d'étude(Informatique, etc)
+    private String diplomeObtenu; // le nom du diplôme obtenue
+    private int anneeObtention; // l'année d'obtention du diplôme
+    private String emailPerso; // l'email de l'étudiant
+    private String telPerso; // le numéro de téléphone de l'étudiant
+    private String adressePostale; // l'adresse de l'étudiant
 
     public Etudiant() {}
 
-    // --- GETTERS ET SETTERS ---
+    // getter
     public String getNumEtudiant() { return numEtudiant; }
-    public void setNumEtudiant(String n) { this.numEtudiant = n; }
-
     public String getNumINE() { return numINE; }
-    public void setNumINE(String n) { this.numINE = n; }
-
     public String getCivilite() { return civilite; }
-    public void setCivilite(String c) { this.civilite = c; }
-
     public String getNom() { return nom; }
-    public void setNom(String n) { this.nom = n; }
-
     public String getPrenom() { return prenom; }
-    public void setPrenom(String p) { this.prenom = p; }
-
     public Date getDateNaissance() { return dateNaissance; }
-    public void setDateNaissance(Date d) { this.dateNaissance = d; }
-
     public String getDepartement() { return departement; }
-    public void setDepartement(String d) { this.departement = d; }
-
     public String getDiplomeObtenu() { return diplomeObtenu; }
-    public void setDiplomeObtenu(String d) { this.diplomeObtenu = d; }
-
     public int getAnneeObtention() { return anneeObtention; }
-    public void setAnneeObtention(int a) { this.anneeObtention = a; }
-
     public String getEmailPerso() { return emailPerso; }
-    public void setEmailPerso(String e) { this.emailPerso = e; }
-
     public String getTelPerso() { return telPerso; }
-    public void setTelPerso(String t) { this.telPerso = t; }
-
     public String getAdressePostale() { return adressePostale; }
+
+    //setter
+    public void setNumEtudiant(String n) { this.numEtudiant = n; }
+    public void setNumINE(String n) { this.numINE = n; }
+    public void setCivilite(String c) { this.civilite = c; }
+    public void setNom(String n) { this.nom = n; }
+    public void setPrenom(String p) { this.prenom = p; }
+    public void setDateNaissance(Date d) { this.dateNaissance = d; }
+    public void setDepartement(String d) { this.departement = d; }
+    public void setDiplomeObtenu(String d) { this.diplomeObtenu = d; }
+    public void setAnneeObtention(int a) { this.anneeObtention = a; }
+    public void setEmailPerso(String e) { this.emailPerso = e; }
+    public void setTelPerso(String t) { this.telPerso = t; }
     public void setAdressePostale(String a) { this.adressePostale = a; }
 }
 

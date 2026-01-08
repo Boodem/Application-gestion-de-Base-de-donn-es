@@ -4,20 +4,28 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+/**
+ * Classe utilitaire permettant l'installation et l'initialisation
+ * de la base de données.
+ */
 public class InstallationBD {
 
+
+    /**
+     * Crée l'ensemble des tables de la base de données.
+     * La méthode commence par supprimer les tables existantes puis recrée les tables :
+     * @param conn la connexion active à la base de données
+     * @throws SQLException si une erreur SQL survient lors de la création des tables
+     */
     public static void creerToutesTables(Connection conn) throws SQLException {
         Statement stmt = conn.createStatement();
 
-        System.out.println("--- Réinitialisation de la structure BD ---");
+        System.out.println("Réinitialisation de la structure BD");
 
-        // 1. Suppression préalable
-        // On supprime d'abord les tables qui ont des clés étrangères (Accord, Situation)
         stmt.executeUpdate("DROP TABLE IF EXISTS ACCORD");
         stmt.executeUpdate("DROP TABLE IF EXISTS SITUATION");
         stmt.executeUpdate("DROP TABLE IF EXISTS ETUDIANT");
 
-        // 2. Création Table ETUDIANT
         String sqlEtu = "CREATE TABLE ETUDIANT (" +
                 "num_etudiant VARCHAR(20) PRIMARY KEY, " +
                 "num_ine VARCHAR(20) UNIQUE ," +
@@ -34,7 +42,6 @@ public class InstallationBD {
         stmt.executeUpdate(sqlEtu);
         System.out.println("Table ETUDIANT créée.");
 
-        // 3. Création Table SITUATION
         String sqlSit = "CREATE TABLE SITUATION (" +
                 "id_situation SERIAL PRIMARY KEY, " +
                 "ref_etudiant VARCHAR(20) REFERENCES ETUDIANT(num_etudiant), " +
@@ -46,7 +53,6 @@ public class InstallationBD {
         stmt.executeUpdate(sqlSit);
         System.out.println("Table SITUATION créée.");
 
-        // 4. Création Table ACCORD
         String sqlAcc = "CREATE TABLE ACCORD (" +
                 "id_accord SERIAL PRIMARY KEY, " +
                 "ref_etudiant VARCHAR(20) REFERENCES ETUDIANT(num_etudiant), " +
@@ -57,4 +63,48 @@ public class InstallationBD {
 
         stmt.close();
     }
+
+    /**
+     * Insère des données de test dans les tables de la base de données.
+     *
+     * @param conn la connexion active à la base de données
+     * @throws SQLException si une erreur SQL survient lors de l'insertion des données
+     */
+    public static void insererDonneesTest(Connection conn) throws SQLException {
+        Statement stmt = conn.createStatement();
+
+        System.out.println("Insertion de données de test...");
+
+        stmt.executeUpdate("""
+        INSERT INTO ETUDIANT 
+        (num_etudiant, num_ine, civilite, nom, prenom, date_naissance, departement,
+         diplome_obtenu, annee_obtention, email_perso, tel_perso, adresse_postale)
+        VALUES
+        ('E001', 'INE001', 'M', 'Dupont', 'Lucas', '2002-05-12', 'Informatique',
+         'Bac Général', 2020, 'lucas.dupont@mail.fr', '0600000001', 'Lens'),
+        ('E002', 'INE002', 'F', 'Martin', 'Emma', '2003-03-20', 'Informatique',
+         'Bac STI2D', 2021, 'emma.martin@mail.fr', '0600000002', 'Arras')
+        ON CONFLICT DO NOTHING
+    """);
+
+        stmt.executeUpdate("""
+        INSERT INTO SITUATION
+        (ref_etudiant, type_activite, entreprise, poste, diplome_prepare)
+        VALUES
+        ('E001', 'Stage', 'Capgemini', 'Développeur Java', NULL),
+        ('E002', 'Études', NULL, NULL, 'BUT Informatique')
+    """);
+
+        stmt.executeUpdate("""
+        INSERT INTO ACCORD
+        (ref_etudiant, type_accord, est_accepte)
+        VALUES
+        ('E001', 'PROPOSITION_STAGE', true),
+        ('E002', 'PROPOSITION_ALTERNANCE', false)
+    """);
+
+        stmt.close();
+        System.out.println("Données de test insérées.");
+    }
+
 }

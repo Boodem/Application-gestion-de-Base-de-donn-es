@@ -7,9 +7,17 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+
+/**
+ * Classe de gestion des étudiants et des données associées en base de données.
+ */
 public class GestionEtudiants {
 
-    // --- 1. LISTER TOUS (SELECT *) ---
+    /**
+     * Récupère la liste de tous les étudiants enregistrés en base de données.
+     * @return une liste d'objets Etudiant
+     * @throws SQLException si une erreur SQL survient lors de la récupération
+     */
     public static List<Etudiant> listerTous() throws SQLException {
         List<Etudiant> liste = new ArrayList<>();
         String sql = "SELECT * FROM ETUDIANT ORDER BY annee_obtention DESC, nom ASC"; // Tri par année [cite: 13]
@@ -38,7 +46,11 @@ public class GestionEtudiants {
         return liste;
     }
 
-    // --- 2. AJOUTER (INSERT) ---
+    /**
+     * Ajoute un nouvel étudiant dans la base de données.
+     * @param e l'étudiant à ajouter
+     * @throws SQLException si une erreur SQL survient lors de l'insertion
+     */
     public static void ajouterEtudiant(Etudiant e) throws SQLException {
         String sql = "INSERT INTO ETUDIANT (num_etudiant, num_ine, civilite, nom, prenom, date_naissance, " +
                 "departement, diplome_obtenu, annee_obtention, email_perso, tel_perso, adresse_postale) " +
@@ -64,7 +76,11 @@ public class GestionEtudiants {
         }
     }
 
-    // --- 3. MODIFIER (UPDATE) ---
+    /**
+     * Met à jour les informations d'un étudiant existant.
+     * @param e l'étudiant contenant les nouvelles informations
+     * @throws SQLException si une erreur SQL survient lors de la mise à jour
+     */
     public static void modifierEtudiant(Etudiant e) throws SQLException {
         String sql = "UPDATE ETUDIANT SET num_ine=?, civilite=?, nom=?, prenom=?, date_naissance=?, " +
                 "departement=?, diplome_obtenu=?, annee_obtention=?, email_perso=?, tel_perso=?, adresse_postale=? " +
@@ -85,13 +101,18 @@ public class GestionEtudiants {
             pst.setString(10, e.getTelPerso());
             pst.setString(11, e.getAdressePostale());
 
-            // Clause WHERE
             pst.setString(12, e.getNumEtudiant());
 
             pst.executeUpdate();
         }
     }
 
+    /**
+     * Récupère un étudiant à partir de son numéro étudiant.
+     * @param numEtudiant le numéro étudiant
+     * @return l'étudiant correspondant ou null s'il n'existe pas
+     * @throws SQLException si une erreur SQL survient
+     */
     public static Etudiant recupererEtudiant(String numEtudiant) throws SQLException {
         String sql = "SELECT * FROM ETUDIANT WHERE num_etudiant = ?";
 
@@ -122,9 +143,13 @@ public class GestionEtudiants {
     }
 
 
-    // --- 4. SUPPRIMER (DELETE) ---
+    /**
+     * Supprime un étudiant et toutes les données associées.
+     * @param numEtudiant le numéro étudiant
+     * @throws SQLException si une erreur SQL survient
+     */
     public static void supprimerEtudiant(String numEtudiant) throws SQLException {
-        // Suppression en cascade manuelle (si pas gérée par la BD)
+
         String sqlAcc = "DELETE FROM ACCORD WHERE ref_etudiant = ?";
         String sqlSit = "DELETE FROM SITUATION WHERE ref_etudiant = ?";
         String sqlEtu = "DELETE FROM ETUDIANT WHERE num_etudiant = ?";
@@ -143,11 +168,12 @@ public class GestionEtudiants {
         }
     }
 
-    // ... (à la suite des autres méthodes)
-
-    // --- GESTION DES SITUATIONS (Partie 2 du sujet) ---
-
-    // 1. Récupérer la situation d'un étudiant
+    /**
+     * Récupère la situation actuelle d'un étudiant.
+     * @param numEtudiant le numéro étudiant
+     * @return la situation de l'étudiant ou code null si inexistante
+     * @throws SQLException si une erreur SQL survient
+     */
     public static Situation recupererSituation(String numEtudiant) throws SQLException {
         String sql = "SELECT * FROM SITUATION WHERE ref_etudiant = ?";
         try (Connection conn = ConnexionBD.connecter();
@@ -166,16 +192,18 @@ public class GestionEtudiants {
                 return s;
             }
         }
-        return null; // Pas de situation trouvée
+        return null;
     }
 
-    // 2. Sauvegarder (Ajout ou Modification intelligente)
+    /**
+     * Sauvegarde la situation d'un étudiant.
+     * @param s la situation à sauvegarder
+     * @throws SQLException si une erreur SQL survient
+     */
     public static void sauvegarderSituation(Situation s) throws SQLException {
-        // On vérifie d'abord si une situation existe déjà pour cet étudiant
         Situation existante = recupererSituation(s.getRefEtudiant());
 
         if (existante == null) {
-            // INSERTION (Nouvelle situation)
             String sql = "INSERT INTO SITUATION (ref_etudiant, type_activite, entreprise, poste, diplome_prepare, date_maj) VALUES (?, ?, ?, ?, ?, CURRENT_DATE)";
             try (Connection conn = ConnexionBD.connecter();
                  PreparedStatement pst = conn.prepareStatement(sql)) {
@@ -187,7 +215,6 @@ public class GestionEtudiants {
                 pst.executeUpdate();
             }
         } else {
-            // MODIFICATION (Mise à jour)
             String sql = "UPDATE SITUATION SET type_activite=?, entreprise=?, poste=?, diplome_prepare=?, date_maj=CURRENT_DATE WHERE ref_etudiant=?";
             try (Connection conn = ConnexionBD.connecter();
                  PreparedStatement pst = conn.prepareStatement(sql)) {
@@ -201,10 +228,27 @@ public class GestionEtudiants {
         }
     }
 
+    /**
+     * Supprime la situation associée à un étudiant.
+     * @param numEtudiant le numéro étudiant
+     * @throws SQLException si une erreur SQL survient
+     */
+    public static void supprimerSituation(String numEtudiant) throws SQLException {
+        String sql = "DELETE FROM SITUATION WHERE ref_etudiant = ?";
 
-    // --- GESTION DES ACCORDS (Partie 3 du sujet) ---
+        try (Connection conn = ConnexionBD.connecter();
+             PreparedStatement pst = conn.prepareStatement(sql)) {
 
-    // 1. Ajouter ou modifier un accord
+            pst.setString(1, numEtudiant);
+            pst.executeUpdate();
+        }
+    }
+
+    /**
+     * Ajoute ou met à jour un accord pour un étudiant.
+     * @param a l'accord à sauvegarder
+     * @throws SQLException si une erreur SQL survient
+     */
     public static void sauvegarderAccord(modele.Accord a) throws SQLException {
 
         String sqlCheck = "SELECT COUNT(*) FROM ACCORD WHERE ref_etudiant = ? AND type_accord = ?";
@@ -220,7 +264,6 @@ public class GestionEtudiants {
             rs.next();
 
             if (rs.getInt(1) == 0) {
-                // INSERT
                 try (PreparedStatement pst = conn.prepareStatement(sqlInsert)) {
                     pst.setString(1, a.getRefEtudiant());
                     pst.setString(2, a.getTypeAccord());
@@ -228,7 +271,6 @@ public class GestionEtudiants {
                     pst.executeUpdate();
                 }
             } else {
-                // UPDATE
                 try (PreparedStatement pst = conn.prepareStatement(sqlUpdate)) {
                     pst.setBoolean(1, a.isEstAccepte());
                     pst.setString(2, a.getRefEtudiant());
@@ -239,7 +281,12 @@ public class GestionEtudiants {
         }
     }
 
-    // 2. Lister les accords d’un étudiant
+    /**
+     * Récupère la liste des accords associés à un étudiant.
+     * @param numEtudiant le numéro étudiant
+     * @return la liste des accords
+     * @throws SQLException si une erreur SQL survient
+     */
     public static List<modele.Accord> listerAccords(String numEtudiant) throws SQLException {
 
         List<modele.Accord> accords = new ArrayList<>();
@@ -263,5 +310,20 @@ public class GestionEtudiants {
         return accords;
     }
 
+    /**
+     * Supprime tous les accords associés à un étudiant.
+     * @param numEtudiant le numéro étudiant
+     * @throws SQLException si une erreur SQL survient
+     */
+    public static void supprimerTousAccords(String numEtudiant) throws SQLException {
+        String sql = "DELETE FROM ACCORD WHERE ref_etudiant = ?";
+
+        try (Connection conn = ConnexionBD.connecter();
+             PreparedStatement pst = conn.prepareStatement(sql)) {
+
+            pst.setString(1, numEtudiant);
+            pst.executeUpdate();
+        }
+    }
 
 }
