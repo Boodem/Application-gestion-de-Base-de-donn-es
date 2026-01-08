@@ -85,8 +85,8 @@ CREATE TRIGGER
 INSERT 0 1
  id_situation | id_etudiant | type_situation |       poste       | date_mise_a_jour 
 --------------+-------------+----------------+-------------------+------------------
-            1 |           1 | Emploi         | Développeuse Java | 2026-01-07
-           11 |           1 | Emploi         | Dev Java          | 2026-01-07
+            1 |           1 | Emploi         | Développeuse Java | 2026-01-08
+           11 |           1 | Emploi         | Dev Java          | 2026-01-08
 (2 lignes)
 
 CREATE FUNCTION
@@ -127,55 +127,67 @@ DÉTAIL : La clé « (num_etudiant)=(20207777) » existe déjà.
 ===== TEST TRIGGER : trg_verifier_email (email incorrect) =====
 psql:fonctions.sql:218: ERREUR:  Format d email invalide
 CONTEXTE : fonction PL/pgSQL trg_verifier_email(), ligne 5 à RAISE
-
-
-
-
+CREATE FUNCTION
+psql:fonctions.sql:231: NOTICE:  le trigger « apres_suppression_etudiant » de la relation « etudiant » n'existe pas, poursuite du traitement
+DROP TRIGGER
+CREATE TRIGGER
+===== TEST TRIGGER : AFTER DELETE =====
+psql:fonctions.sql:240: NOTICE:  Etudiant supprimé : Clara LECLERC (id=8)
+DELETE 1
 contenu de la table etudiant
- id_etudiant | num_etudiant |    ine    | prenom |   nom    | civilite | date_naissance |  departement  |     diplome      | annee_obtention | telephone  |          email          |    adresse    
--------------+--------------+-----------+--------+----------+----------+----------------+---------------+------------------+-----------------+------------+-------------------------+---------------
-           1 | 20201234     | INE123456 | Ninon  | LEFEBVRE | Mme      | 2006-03-15     | Pas-de-Calais | BUT Informatique |            2025 | 0601020304 | ninon.lefebvre@mail.com | Warlus
-           2 | 20204567     | INE234567 | Emilie | DUPONT   | Mme      | 2005-07-10     | Nord          | BUT Informatique |            2024 | 0611223344 | emilie.dupont@mail.com  | Arras
-           3 | 20207890     | INE345678 | Lucas  | MARTIN   | M.       | 2004-11-22     | Somme         | BUT Informatique |            2023 | 0622334455 | lucas.martin@mail.com   | Amiens
-           4 | 20209999     | INE456789 | Sarah  | BERNARD  | Mme      | 2003-05-30     | Aisne         | BUT Informatique |            2022 | 0633445566 | sarah.bernard@mail.com  | Saint-Quentin
-           5 | 20201111     | INE567890 | Thomas | PETIT    | M.       | 2002-09-18     | Nord          | BUT Informatique |            2021 | 0644556677 | thomas.petit@mail.com   | Lille
-           6 | 20206666     | INE678901 | Alice  | MOREAU   | Mme      | 2005-02-20     | Nord          | BUT MMI          |            2025 | 0655667788 | alice.moreau@mail.com   | Lille
-           7 | 20207777     | INE789012 | Bob    | DUPUIS   | M.       | 2004-08-15     | Pas-de-Calais | BUT MMI          |            2024 | 0666778899 | bob.dupuis@mail.com     | Arras
-           8 | 20208888     | INE890123 | Clara  | LECLERC  | Mme      | 2005-12-05     | Somme         | BUT MMI          |            2025 | 0677889900 | clara.leclerc@mail.com  | Amiens
-           9 | 20209900     | INE901234 | David  | ROUSSEAU | M.       | 2003-04-10     | Aisne         | BUT MMI          |            2023 | 0688990011 | david.rousseau@mail.com | Saint-Quentin
-          10 | 20201010     | INE012345 | Eva    | LAMBERT  | Mme      | 2004-11-25     | Nord          | BUT MMI          |            2024 | 0699001122 | eva.lambert@mail.com    | Lille
-          11 | 20299999     | INE888888 | jean   | PASCAL   |          |                |               | BUT Informatique |            2025 |            |                         | 
-(11 lignes)
+ id_etudiant | num_etudiant |    ine    | prenom |   nom    | civilite | date_naissance |  departement  |     diplome      | annee_obtention | telephone  |          email      
+    |    adresse    
+-------------+--------------+-----------+--------+----------+----------+----------------+---------------+------------------+-----------------+------------+---------------------
+----+---------------
+           1 | 20201234     | INE123456 | Ninon  | LEFEBVRE | Mme      | 2006-03-15     | Pas-de-Calais | BUT Informatique |            2025 | 0601020304 | ninon.lefebvre@mail.
+com | Warlus
+           2 | 20204567     | INE234567 | Emilie | DUPONT   | Mme      | 2005-07-10     | Nord          | BUT Informatique |            2024 | 0611223344 | emilie.dupont@mail.c
+om  | Arras
+           3 | 20207890     | INE345678 | Lucas  | MARTIN   | M.       | 2004-11-22     | Somme         | BUT Informatique |            2023 | 0622334455 | lucas.martin@mail.co
+m   | Amiens
+           4 | 20209999     | INE456789 | Sarah  | BERNARD  | Mme      | 2003-05-30     | Aisne         | BUT Informatique |            2022 | 0633445566 | sarah.bernard@mail.c
+om  | Saint-Quentin
+           5 | 20201111     | INE567890 | Thomas | PETIT    | M.       | 2002-09-18     | Nord          | BUT Informatique |            2021 | 0644556677 | thomas.petit@mail.co
+m   | Lille
+           6 | 20206666     | INE678901 | Alice  | MOREAU   | Mme      | 2005-02-20     | Nord          | BUT MMI          |            2025 | 0655667788 | alice.moreau@mail.co
+m   | Lille
+           7 | 20207777     | INE789012 | Bob    | DUPUIS   | M.       | 2004-08-15     | Pas-de-Calais | BUT MMI          |            2024 | 0666778899 | bob.dupuis@mail.com 
+    | Arras
+           9 | 20209900     | INE901234 | David  | ROUSSEAU | M.       | 2003-04-10     | Aisne         | BUT MMI          |            2023 | 0688990011 | david.rousseau@mail.
+com | Saint-Quentin
+          10 | 20201010     | INE012345 | Eva    | LAMBERT  | Mme      | 2004-11-25     | Nord          | BUT MMI          |            2024 | 0699001122 | eva.lambert@mail.com
+    | Lille
+          11 | 20299999     | INE888888 | jean   | PASCAL   |          |                |               | BUT Informatique |            2025 |            |                     
+    | 
+(10 lignes)
 
 contenu de la table situation
  id_situation | id_etudiant | type_situation |          poste           |    entreprise    |         diplome_prepare         | date_mise_a_jour 
 --------------+-------------+----------------+--------------------------+------------------+---------------------------------+------------------
-            1 |           1 | Emploi         | Développeuse Java        | Capgemini        |                                 | 2026-01-07
-            2 |           2 | Etudes         |                          |                  | Master Informatique             | 2026-01-07
-            3 |           3 | Sans activité  |                          |                  |                                 | 2026-01-07
-            4 |           4 | Emploi         | Administratrice systèmes | OVHcloud         |                                 | 2026-01-07
-            5 |           5 | Etudes         |                          |                  | Licence professionnelle Dev Web | 2026-01-07
-            6 |           6 | Etudes         |                          |                  | Licence MMI                     | 2026-01-07
-            7 |           7 | Emploi         | Designer Web             | Agence Pixel     |                                 | 2026-01-07
-            8 |           8 | Sans activité  |                          |                  |                                 | 2026-01-07
-            9 |           9 | Emploi         | Développeur Multimedia   | Studio Graphique |                                 | 2026-01-07
-           10 |          10 | Etudes         |                          |                  | Master MMI                      | 2026-01-07
-           11 |           1 | Emploi         | Dev Java                 |                  |                                 | 2026-01-07
-           12 |           2 | Emploi         | Poste non précisé        |                  |                                 | 2026-01-07
-(12 lignes)
+            1 |           1 | Emploi         | Développeuse Java        | Capgemini        |                                 | 2026-01-08
+            2 |           2 | Etudes         |                          |                  | Master Informatique             | 2026-01-08
+            3 |           3 | Sans activité  |                          |                  |                                 | 2026-01-08
+            4 |           4 | Emploi         | Administratrice systèmes | OVHcloud         |                                 | 2026-01-08
+            5 |           5 | Etudes         |                          |                  | Licence professionnelle Dev Web | 2026-01-08
+            6 |           6 | Etudes         |                          |                  | Licence MMI                     | 2026-01-08
+            7 |           7 | Emploi         | Designer Web             | Agence Pixel     |                                 | 2026-01-08
+            9 |           9 | Emploi         | Développeur Multimedia   | Studio Graphique |                                 | 2026-01-08
+           10 |          10 | Etudes         |                          |                  | Master MMI                      | 2026-01-08
+           11 |           1 | Emploi         | Dev Java                 |                  |                                 | 2026-01-08
+           12 |           2 | Emploi         | Poste non précisé        |                  |                                 | 2026-01-08
+(11 lignes)
 
 contenu de la table accord
  id_accord | id_etudiant | vacataire | proposition_stage | invitation_evenement | date_accord 
 -----------+-------------+-----------+-------------------+----------------------+-------------
-         1 |           1 | t         | t                 | t                    | 2026-01-07
-         2 |           2 | f         | t                 | t                    | 2026-01-07
-         3 |           3 | f         | f                 | f                    | 2026-01-07
-         4 |           4 | t         | f                 | t                    | 2026-01-07
-         5 |           5 | f         | t                 | f                    | 2026-01-07
-         6 |           6 | f         | t                 | t                    | 2026-01-07
-         7 |           7 | t         | f                 | t                    | 2026-01-07
-         8 |           8 | f         | f                 | f                    | 2026-01-07
-         9 |           9 | t         | t                 | t                    | 2026-01-07
-        10 |          10 | f         | t                 | f                    | 2026-01-07
-(10 lignes)
+         1 |           1 | t         | t                 | t                    | 2026-01-08
+         2 |           2 | f         | t                 | t                    | 2026-01-08
+         3 |           3 | f         | f                 | f                    | 2026-01-08
+         4 |           4 | t         | f                 | t                    | 2026-01-08
+         5 |           5 | f         | t                 | f                    | 2026-01-08
+         6 |           6 | f         | t                 | t                    | 2026-01-08
+         7 |           7 | t         | f                 | t                    | 2026-01-08
+         9 |           9 | t         | t                 | t                    | 2026-01-08
+        10 |          10 | f         | t                 | f                    | 2026-01-08
+(9 lignes)
 

@@ -217,6 +217,29 @@ SELECT id_etudiant, prenom, nom, email FROM etudiant WHERE num_etudiant='2020777
 INSERT INTO etudiant (num_etudiant, ine, prenom, nom, email, diplome, annee_obtention)
 VALUES ('20206666','INE666666','bob','dupont','bobdupontmail.com','BUT Informatique',2024);
 
+-----------------------------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION trg_apres_suppression_etudiant()
+RETURNS TRIGGER AS $$
+BEGIN
+    RAISE NOTICE 'Etudiant supprimé : % % (id=%)',
+        OLD.prenom, OLD.nom, OLD.id_etudiant;
+    RETURN OLD;
+END;
+$$ LANGUAGE plpgsql;
+
+
+DROP TRIGGER IF EXISTS apres_suppression_etudiant ON etudiant;
+CREATE TRIGGER apres_suppression_etudiant
+AFTER DELETE ON etudiant
+FOR EACH ROW
+EXECUTE FUNCTION trg_apres_suppression_etudiant();
+
+
+-- Test trigger
+\echo '===== TEST TRIGGER : AFTER DELETE ====='
+DELETE FROM etudiant WHERE id_etudiant = 8;
+
+
 
 \echo 'contenu de la table etudiant'
 SELECT * FROM etudiant;
